@@ -1,6 +1,6 @@
 # Computer Vision & Réalité Augmentée pour l'Expertise en Assurance Dommages
 
-> Projet de stage 2A (Génie Informatique — EMI Rabat) réalisé chez **AILand** pour le produit **ExpertAI**.  
+> Projet de stage 2A réalisé chez **AILand** pour le produit **ExpertAI**.  
 > Automatisation de l'inspection de sinistres immobiliers : classification des dommages muraux par Deep Learning, étude de faisabilité sur les types de peinture et mesure de surfaces endommagées par ARCore sur Android.
 
 ---
