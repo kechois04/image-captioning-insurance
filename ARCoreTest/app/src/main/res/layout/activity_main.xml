@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Flux camera AR (OpenGL) -->
+    <android.opengl.GLSurfaceView
+        android:id="@+id/surfaceview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Overlay AR : points numerotes, ligne pointillee, badge distance / surface.
+         clickable=false : les taps traversent vers le GLSurfaceView. -->
+    <com.test.arcore.OverlayView
+        android:id="@+id/overlayView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false" />
+
+    <!-- Barre technique en haut : tracking, plans, depth, points -->
+    <TextView
+        android:id="@+id/statusText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="#AA000000"
+        android:padding="10dp"
+        android:textColor="#CCCCCC"
+        android:textSize="12sp"
+        android:fontFamily="monospace"
+        android:text="Initialisation..." />
+
+    <!-- Bouton bascule Mode Distance / Mode Surface (haut droite) -->
+    <Button
+        android:id="@+id/btnMode"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="48dp"
+        android:layout_marginEnd="12dp"
+        android:text="📐 Distance"
+        android:textSize="13sp"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#CC0D47A1"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp" />
+
+    <!-- Barre de guidage en bas : instructions contextuelles pour l utilisateur -->
+    <TextView
+        android:id="@+id/guidanceText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="#CC000000"
+        android:padding="18dp"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:text="Initialisation..." />
+
+</FrameLayout>

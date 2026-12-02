@@ -1,0 +1,8 @@
+Model,Best params,param_metric,param_n_neighbors,param_weights,param_var_smoothing,param_max_depth,param_max_features,param_n_estimators,param_C,param_gamma,param_penalty,param_solver,param_criterion,param_min_samples_split
+KNN,"{'metric': 'cosine', 'n_neighbors': 3, 'weights': 'distance'}",cosine,3.0,distance,,,,,,,,,,
+Naive Bayes,{'var_smoothing': 1e-06},,,,1e-06,,,,,,,,,
+Random Forest,"{'max_depth': 10, 'max_features': 'sqrt', 'n_estimators': 200}",,,,,10.0,sqrt,200.0,,,,,,
+SVM (RBF),"{'C': 10, 'gamma': 'auto'}",,,,,,,,10.0,auto,,,,
+SVM (Linear),{'C': 0.01},,,,,,,,0.01,,,,,
+Logistic Regression,"{'C': 0.1, 'penalty': 'l2', 'solver': 'saga'}",,,,,,,,0.1,,l2,saga,,
+Decision Tree,"{'criterion': 'gini', 'max_depth': None, 'min_samples_split': 2}",,,,,,,,,,,,gini,2.0

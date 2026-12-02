@@ -1,0 +1,37 @@
+# Android .gitignore — fichiers à ne PAS versionner
+
+# Fichiers de build générés
+build/
+app/build/
+
+# Fichiers locaux (chemins spécifiques à chaque machine)
+local.properties
+
+# IntelliJ / Android Studio
+.idea/
+*.iws
+*.iml
+*.ipr
+.DS_Store
+
+# Gradle cache et wrapper binaire
+.gradle/
+gradle/wrapper/gradle-wrapper.jar
+
+# APK et AAB générés (trop lourds, pas utiles dans le repo)
+*.apk
+*.aab
+*.ap_
+
+# Logs
+*.log
+
+# Fichiers temporaires
+*.tmp
+*.bak
+*.swp
+*~.nib
+
+# Keystore (NE JAMAIS versionner les clés de signature !)
+*.jks
+*.keystore

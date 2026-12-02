@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImageCap — Détection de Dommages</title>
+  <meta name="description" content="Interface de classification des dommages de bâtiments par intelligence artificielle (ResNet18)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0f1e;
+      --surface:   #111827;
+      --surface2:  #1a2235;
+      --border:    #1e2d45;
+      --accent:    #3b82f6;
+      --accent2:   #6366f1;
+      --text:      #f1f5f9;
+      --text-muted:#94a3b8;
+      --crack:     #ef4444;
+      --humidity:  #3b82f6;
+      --peel:      #f59e0b;
+      --success:   #10b981;
+      --radius:    16px;
+      --shadow:    0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ─── ANIMATED BACKGROUND ──────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(59,130,246,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 80%, rgba(99,102,241,0.08) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── HEADER ───────────────────────────────────────────────── */
+    header {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 860px;
+      padding: 48px 24px 0;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(59,130,246,0.08);
+      margin-bottom: 24px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .badge .dot {
+      width: 7px; height: 7px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100%{ box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+      50%    { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #f1f5f9 0%, var(--accent) 60%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto 48px;
+      line-height: 1.6;
+    }
+
+    /* ─── MAIN CARD ────────────────────────────────────────────── */
+    main {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 860px;
+      padding: 0 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    /* ─── DROP ZONE ────────────────────────────────────────────── */
+    #drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      background: var(--surface2);
+      position: relative;
+    }
+
+    #drop-zone:hover, #drop-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(59,130,246,0.06);
+      transform: scale(1.005);
+    }
+
+    #drop-zone .upload-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    #drop-zone h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    #drop-zone p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    #drop-zone .btn-browse {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 28px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    #drop-zone .btn-browse:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    #file-input { display: none; }
+
+    /* ─── PREVIEW ──────────────────────────────────────────────── */
+    #preview-section { display: none; }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 600px) { .preview-grid { grid-template-columns: 1fr; } }
+
+    .preview-img-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 1 / 1;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ─── RESULTS ──────────────────────────────────────────────── */
+    #result-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .result-main {
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .result-class {
+      font-size: 24px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .confidence-bar-wrap {
+      margin-top: 4px;
+    }
+
+    .confidence-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .confidence-bar-bg {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .confidence-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ─── ALL CLASSES ──────────────────────────────────────────── */
+    .all-classes {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .all-classes .class-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .class-row-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .class-row-bar-bg {
+      height: 6px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .class-row-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 0%;
+    }
+
+    /* ─── LOADING SPINNER ──────────────────────────────────────── */
+    #loading {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 48px;
+    }
+
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #loading p { color: var(--text-muted); font-size: 14px; }
+
+    /* ─── ACTION BUTTONS ───────────────────────────────────────── */
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* ─── MODEL PILLS ──────────────────────────────────────────── */
+    .model-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.25);
+      color: var(--accent);
+    }
+
+    /* ─── ERROR ────────────────────────────────────────────────── */
+    .error-banner {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      display: none;
+    }
+
+    /* ─── FOOTER ───────────────────────────────────────────────── */
+    footer {
+      position: relative;
+      z-index: 1;
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">
+      <span class="dot"></span>
+      ImageCap — Stage 2A
+    </div>
+    <h1>Détection de Dommages</h1>
+    <p class="subtitle">
+      Analysez automatiquement une photo de mur ou de toit pour identifier le type de dommage grâce au Deep Learning (ResNet18, 96.3% de précision).
+    </p>
+  </header>
+
+  <main>
+
+    <!-- Model info -->
+    <div class="model-info">
+      <span class="pill">🧠 ResNet18</span>
+      <span class="pill">📦 Dataset Hybride — 935 images</span>
+      <span class="pill">🎯 96.3% Accuracy</span>
+      <span class="pill">3 classes</span>
+    </div>
+
+    <!-- Upload card -->
+    <div class="card" id="upload-card">
+      <div id="drop-zone">
+        <span class="upload-icon">🏚️</span>
+        <h2>Déposez votre image ici</h2>
+        <p>Formats acceptés : JPG, PNG, WEBP, BMP — Max 10 Mo</p>
+        <button class="btn-browse" onclick="document.getElementById('file-input').click()">
+          Parcourir les fichiers
+        </button>
+        <input type="file" id="file-input" accept="image/*" />
+      </div>
+      <div class="error-banner" id="error-banner"></div>
+    </div>
+
+    <!-- Preview + results (hidden until image chosen) -->
+    <div class="card" id="preview-section">
+      <!-- Loading state -->
+      <div id="loading">
+        <div class="spinner"></div>
+        <p>Analyse en cours par le modèle IA…</p>
+      </div>
+
+      <!-- Results state -->
+      <div id="results-grid" style="display:none">
+        <div class="preview-grid">
+          <!-- Image preview -->
+          <div>
+            <div class="preview-img-wrap">
+              <img id="preview-img" alt="Image analysée" />
+            </div>
+          </div>
+
+          <!-- Result panel -->
+          <div id="result-panel">
+            <div class="result-main">
+              <span class="result-label">Type de dommage détecté</span>
+              <div class="result-class" id="result-class-text">—</div>
+              <div class="result-desc" id="result-desc">—</div>
+              <div class="confidence-bar-wrap">
+                <div class="confidence-header">
+                  <span>Confiance</span>
+                  <span id="confidence-pct">—</span>
+                </div>
+                <div class="confidence-bar-bg">
+                  <div class="confidence-bar-fill" id="confidence-bar" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="all-classes" id="all-classes"></div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions" style="margin-top:24px">
+          <button class="btn btn-primary" id="btn-new">📷 Analyser une autre image</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>ImageCap — Classification des dommages de bâtiments · ResNet18 · Stage 2A 2026</footer>
+
+  <script>
+    // ─── ELEMENTS ────────────────────────────────────────────────
+    const dropZone        = document.getElementById('drop-zone');
+    const fileInput       = document.getElementById('file-input');
+    const previewSection  = document.getElementById('preview-section');
+    const uploadCard      = document.getElementById('upload-card');
+    const loading         = document.getElementById('loading');
+    const resultsGrid     = document.getElementById('results-grid');
+    const previewImg      = document.getElementById('preview-img');
+    const resultClassText = document.getElementById('result-class-text');
+    const resultDesc      = document.getElementById('result-desc');
+    const confidencePct   = document.getElementById('confidence-pct');
+    const confidenceBar   = document.getElementById('confidence-bar');
+    const allClassesEl    = document.getElementById('all-classes');
+    const errorBanner     = document.getElementById('error-banner');
+    const btnNew          = document.getElementById('btn-new');
+
+    // ─── DRAG & DROP ─────────────────────────────────────────────
+    dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', ()=> dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    });
+
+    fileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) handleFile(file);
+    });
+
+    btnNew.addEventListener('click', resetUI);
+
+    // ─── HANDLE FILE ─────────────────────────────────────────────
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showError('Ce fichier n\'est pas une image valide.');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showError('L\'image dépasse la limite de 10 Mo.');
+        return;
+      }
+
+      hideError();
+
+      // Show preview immediately
+      const reader = new FileReader();
+      reader.onload = e => { previewImg.src = e.target.result; };
+      reader.readAsDataURL(file);
+
+      // Show preview card
+      previewSection.style.display = 'block';
+      loading.style.display = 'flex';
+      resultsGrid.style.display = 'none';
+      previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      // Send to API
+      const formData = new FormData();
+      formData.append('image', file);
+
+      fetch('/predict', { method: 'POST', body: formData })
+        .then(res => {
+          if (!res.ok) return res.json().then(d => Promise.reject(d.error || 'Erreur serveur'));
+          return res.json();
+        })
+        .then(data => renderResults(data))
+        .catch(err => {
+          loading.style.display = 'none';
+          showError('Erreur lors de l\'analyse : ' + err);
+        });
+    }
+
+    // ─── RENDER RESULTS ──────────────────────────────────────────
+    function renderResults(data) {
+      loading.style.display = 'none';
+      resultsGrid.style.display = 'block';
+
+      resultClassText.innerHTML = `<span>${data.icon}</span><span style="color:${data.color}">${data.label_fr}</span>`;
+      resultDesc.textContent     = data.description;
+      confidencePct.textContent  = data.confidence + '%';
+
+      // Animate confidence bar
+      confidenceBar.style.background = data.color;
+      requestAnimationFrame(() => {
+        confidenceBar.style.width = data.confidence + '%';
+      });
+
+      // All classes bars
+      allClassesEl.innerHTML = '';
+      data.all_classes.forEach(cls => {
+        const row = document.createElement('div');
+        row.className = 'class-row';
+        row.innerHTML = `
+          <div class="class-row-header">
+            <span>${cls.label_fr}</span>
+            <span style="color:${cls.color};font-weight:700">${cls.probability}%</span>
+          </div>
+          <div class="class-row-bar-bg">
+            <div class="class-row-bar-fill" style="background:${cls.color}" data-width="${cls.probability}"></div>
+          </div>`;
+        allClassesEl.appendChild(row);
+      });
+
+      // Animate all bars
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.class-row-bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+      });
+    }
+
+    // ─── HELPERS ────────────────────────────────────────────────
+    function resetUI() {
+      previewSection.style.display = 'none';
+      fileInput.value = '';
+      previewImg.src  = '';
+      hideError();
+      uploadCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showError(msg) {
+      errorBanner.textContent = '⚠️ ' + msg;
+      errorBanner.style.display = 'block';
+    }
+
+    function hideError() {
+      errorBanner.style.display = 'none';
+    }
+  </script>
+</body>
+</html>

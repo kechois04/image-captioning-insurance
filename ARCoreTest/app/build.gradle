@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.test.arcore'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.test.arcore"
+        // ARCore exige minSdk 24 minimum
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    // SDK ARCore — version 1.51.0 (vérifiée en juillet 2026, cf. releases GitHub google-ar/arcore-android-sdk)
+    implementation 'com.google.ar:core:1.51.0'
+
+    // ActivityCompat / ContextCompat pour la gestion de la permission caméra
+    implementation 'androidx.core:core:1.13.1'
+}

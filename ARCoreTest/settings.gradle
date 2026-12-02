@@ -1,0 +1,19 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        // "google()" est indispensable : c'est le repo Maven qui héberge com.google.ar:core
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "ARCoreTest"
+include ':app'

@@ -1,0 +1,62 @@
+# === Python & Jupyter ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+venv/
+env/
+.venv/
+.env
+.ipynb_checkpoints/
+
+# === IDE & OS ===
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Poids de modèles & sérialisations (trop lourds pour Git) ===
+*.pth
+*.pt
+*.bin
+*.pkl
+pth files/
+
+# === Datasets : ne garder que le dataset final (data/raw/last_data/) ===
+data/*
+!data/raw/
+data/raw/*
+!data/raw/last_data/
+
+# === Dossiers bruts, tests locaux et sauvegardes ===
+PHOTO/
+damage types/
+test_set/
+test_set-20260729T101611Z-1-001/
+2307/
+2707/
+test arcore/
+photos arcore test/
+ImageCap_repo/
+yass-cb-repo/
+CardMeasure/
+
+# === Brouillons, présentations, archives et scripts utilitaires locaux ===
+*.pdf
+!rapport/rapport_stage.pdf
+*.pptx
+*.docx
+*.xlsx
+*.zip
+*.tex
+presentation_avancement_*.md
+arcore_steps.png
+benchmark.py
+check_nb.py
+clean_cell4.py
+paint_cnn_colab.ipynb
+paint_cnn_colab_optimized (1).ipynb

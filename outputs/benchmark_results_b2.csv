@@ -1,0 +1,8 @@
+Model,Accuracy,F1 (weighted),Train time (s),Latency (ms/img),Model size (KB)
+Random Forest,0.5672,0.5562,0.34,0.078,868.2
+Logistic Regression,0.5373,0.535,0.07,0.005,59.7
+SVM (RBF),0.5522,0.5342,0.04,0.181,3898.4
+SVM (Linear),0.5075,0.5079,0.04,0.079,3824.6
+Naive Bayes,0.4328,0.4285,0.01,0.019,118.5
+Decision Tree,0.3731,0.3765,0.18,0.009,8.9
+KNN (k=5),0.3134,0.2948,0.0,21.971,3936.8
